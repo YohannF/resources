@@ -1,0 +1,23 @@
+{
+  "id": "gradients",
+  "label": "Gradients",
+  "source": {
+    "title": "10 Japanese-inspired gradients for UI",
+    "author": "Ruben Hume",
+    "url": "https://x.com/rubenhume/status/2127897375889076346",
+    "date": "2026-12-01"
+  },
+  "note": "Dégradés verticaux (haut → bas), valeurs sRGB relevées sur les fiches du post.",
+  "items": [
+    { "slug": "akane", "name": "Akane", "kanji": "茜", "meaning": "Madder root", "stops": [["#DCD7D8", 0], ["#F44F62", 42], ["#382442", 63], ["#111327", 100]] },
+    { "slug": "seiji", "name": "Seiji", "kanji": "青磁", "meaning": "Celadon glaze", "stops": [["#153E3B", 0], ["#4F897A", 37], ["#A4C9B0", 68], ["#E7E9CF", 100]] },
+    { "slug": "kohaku", "name": "Kohaku", "kanji": "琥珀", "meaning": "Amber", "stops": [["#C9A080", 0], ["#F4C779", 25], ["#C47B36", 57], ["#57342C", 100]] },
+    { "slug": "fuji", "name": "Fuji", "kanji": "藤", "meaning": "Wisteria", "stops": [["#463D62", 0], ["#8A7FA9", 33], ["#C5BBD4", 66], ["#EEDCDE", 100]] },
+    { "slug": "koke", "name": "Koke", "kanji": "苔", "meaning": "Moss", "stops": [["#DDE2B7", 0], ["#AAB771", 30], ["#637549", 68], ["#283C32", 100]] },
+    { "slug": "benibana", "name": "Benibana", "kanji": "紅花", "meaning": "Safflower", "stops": [["#552438", 0], ["#BE4155", 35], ["#EE8577", 59], ["#F3CFAC", 100]] },
+    { "slug": "ruri", "name": "Ruri", "kanji": "瑠璃", "meaning": "Lapis lazuli", "stops": [["#19213D", 0], ["#3E60BC", 43], ["#87AEDE", 69], ["#E4E8E4", 100]] },
+    { "slug": "hinoki", "name": "Hinoki", "kanji": "檜", "meaning": "Japanese cypress", "stops": [["#F1E9CE", 0], ["#D7BE94", 32], ["#AB8665", 62], ["#654E40", 100]] },
+    { "slug": "shiso", "name": "Shiso", "kanji": "紫蘇", "meaning": "Shiso leaf", "stops": [["#E5DADF", 0], ["#C493AB", 28], ["#8B4F72", 63], ["#3F2847", 100]] },
+    { "slug": "sumi", "name": "Sumi", "kanji": "墨", "meaning": "Soot ink", "stops": [["#222525", 0], ["#51595B", 39], ["#A2A8A4", 71], ["#E5E3D9", 100]] }
+  ]
+}
