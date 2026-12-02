@@ -322,11 +322,53 @@ Apply your work over three subagents, each more radical than the last. Create a 
   var dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
   function day(iso) { return dateFmt.format(new Date(iso)); }
   function el(tag, text) { var n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
-  // Usages : sessions lues par scripts/prompt-usage.mjs (data/usage.json) + copies faites ici (localStorage).
+  // Usages : sessions lues par scripts/prompt-usage.mjs (data/usage.json) + copies faites depuis le site.
+  // Les copies vivent dans localStorage et se synchronisent avec le Worker worker/ quand l'appareil a la clé.
   var sessions = { prompts: {} };
   var STORE = "prompt-copies:v1";
-  function copies() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (_) { return []; } }
+  var KEY_STORE = "prompt-copies:key";
+  var API = location.hostname === "localhost" ? "https://prompt-copies-test.yohannf.workers.dev" : "https://prompt-copies.yohannf.workers.dev";
+  function uuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); });
+  }
+  function copies() {
+    var list;
+    try { list = JSON.parse(localStorage.getItem(STORE)) || []; } catch (_) { list = []; }
+    list.forEach(function (c) { if (!c.uuid) { c.uuid = uuid(); c.synced = false; } });
+    return list;
+  }
   function saveCopies(list) { try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (_) {} }
+  function syncKey() { try { return localStorage.getItem(KEY_STORE); } catch (_) { return null; } }
+  function pushCopy(copy) {
+    var key = syncKey();
+    if (!key) return Promise.resolve(false);
+    return fetch(API + "/copies/" + copy.uuid, {
+      method: "PUT",
+      headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: copy.id, date: copy.date, project: copy.project })
+    }).then(function (r) {
+      if (!r.ok) return false;
+      var list = copies();
+      var mine = list.find(function (c) { return c.uuid === copy.uuid; });
+      if (mine && mine.project === copy.project) { mine.synced = true; saveCopies(list); }
+      return true;
+    }).catch(function () { return false; });
+  }
+  function sync() {
+    return fetch(API + "/copies", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).then(function (remote) {
+      var list = copies();
+      var byId = {};
+      list.forEach(function (c) { byId[c.uuid] = c; });
+      remote.forEach(function (r) {
+        var mine = byId[r.uuid];
+        if (!mine) list.push({ uuid: r.uuid, id: r.id, date: r.date, project: r.project, synced: true });
+        else if (mine.synced && r.project && mine.project !== r.project) mine.project = r.project;
+      });
+      saveCopies(list);
+      return Promise.all(list.filter(function (c) { return !c.synced; }).map(pushCopy));
+    }).catch(function () {}).then(renderAllUsage);
+  }
   // Une copie suivie d'un collage dans une session lue par le script ne compte qu'une fois.
   function historyFor(id) {
     var fromSessions = ((sessions.prompts[id] || {}).history || []).map(function (h) { return Object.assign({ used: false }, h); });
@@ -390,11 +432,12 @@ Apply your work over three subagents, each more radical than the last. Create a 
     pick.append(el("span", "Pour quel projet ?"));
     function choose(project) {
       var list = copies();
-      var mine = list.find(function (c) { return c.date === copy.date && c.id === copy.id; });
-      if (mine && project) mine.project = project;
+      var mine = list.find(function (c) { return c.uuid === copy.uuid; });
+      if (mine && project) { mine.project = project; mine.synced = false; }
       saveCopies(list);
       pick.remove();
       renderUsage(article);
+      if (mine && project) pushCopy(mine);
     }
     knownProjects().slice(0, 6).forEach(function (project) {
       var b = el("button", project);
@@ -434,22 +477,64 @@ Apply your work over three subagents, each more radical than the last. Create a 
       }, 1200);
       var article = btn.closest("article.item[data-kind=\"prompt\"]");
       if (!article) return;
-      var copy = { id: article.id, date: new Date().toISOString(), project: null };
+      var copy = { uuid: uuid(), id: article.id, date: new Date().toISOString(), project: null, synced: false };
       saveCopies(copies().concat(copy));
       renderUsage(article);
       askProject(article, copy);
+      pushCopy(copy);
     });
   });
   renderAllUsage();
   fetch("data/usage.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (usage) {
     if (!usage) return;
     sessions = usage;
-    var aim = document.querySelector("#prompts > .aim");
-    var stamp = el("p", "Compteur : copies faites ici et sessions Claude Code, Codex et Cursor, lues le " + day(usage.generatedAt) + ".");
-    stamp.className = "usage-stamp";
-    if (aim) aim.after(stamp);
+    renderStamp(usage.generatedAt);
     renderAllUsage();
   }).catch(function () {});
+  sync();
+  function renderStamp(generatedAt) {
+    var stamp = document.querySelector(".usage-stamp") || el("p");
+    stamp.className = "usage-stamp";
+    stamp.replaceChildren("Compteur : copies faites depuis le site et sessions Claude Code, Codex et Cursor, lues le " + day(generatedAt) + ". ");
+    if (syncKey()) {
+      stamp.append("Copies synchronisées entre appareils.");
+    } else {
+      var open = el("button", "Synchroniser cet appareil");
+      open.type = "button";
+      open.className = "pick-skip";
+      open.addEventListener("click", function () {
+        var form = el("form");
+        form.className = "pick";
+        var input = el("input");
+        input.type = "password";
+        input.placeholder = "Clé de synchro";
+        input.setAttribute("aria-label", "Clé de synchro");
+        input.autocomplete = "off";
+        var ok = el("button", "OK");
+        ok.type = "submit";
+        ok.className = "pick-chip";
+        var note = el("span");
+        form.append(input, ok, note);
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var key = input.value.trim();
+          fetch(API + "/check", { headers: { "Authorization": "Bearer " + key } }).then(function (r) {
+            if (!r.ok) { note.textContent = "Clé refusée"; return; }
+            try { localStorage.setItem(KEY_STORE, key); } catch (_) {}
+            renderStamp(generatedAt);
+            sync();
+          }).catch(function () { note.textContent = "Service injoignable"; });
+        });
+        open.replaceWith(form);
+        input.focus();
+      });
+      stamp.append(open);
+    }
+    if (!stamp.parentNode) {
+      var aim = document.querySelector("#prompts > .aim");
+      if (aim) aim.after(stamp);
+    }
+  }
   function fold(v) { return (v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   var items = Array.prototype.map.call(document.querySelectorAll("article.item"), function (el) {
     var h = el.querySelector("h3");

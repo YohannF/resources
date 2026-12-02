@@ -1,0 +1,17 @@
+name = "prompt-copies"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "COPIES"
+id = "7278aa194926418080e7264d5014ad6c"
+
+# Secret SYNC_KEY : npx wrangler secret put SYNC_KEY
+
+# Copie de test : stockage et clé à part, utilisée par la page servie en local.
+[env.test]
+name = "prompt-copies-test"
+
+[[env.test.kv_namespaces]]
+binding = "COPIES"
+id = "7d92dac1b79f477fa9cd02ba787c51c3"
