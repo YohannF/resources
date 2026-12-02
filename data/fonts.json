@@ -1,0 +1,19 @@
+{
+  "id": "fonts",
+  "label": "Polices",
+  "source": {
+    "title": "The 6 fonts behind almost every clean product you've seen this year.",
+    "author": "Athrix",
+    "url": "https://x.com/athrix_codes/status/2127262050686841286",
+    "date": "2026-11-30"
+  },
+  "note": "Fiches relevées sur les images du post. Couleurs de fond reprises des fiches.",
+  "items": [
+    { "slug": "instrument-serif", "name": "Instrument Serif", "family": "Instrument Serif", "fallback": "serif", "class": "Serif", "token": "--font-serif", "designer": "R. Fuenzalida", "styles": "2 · Regular, Italic", "weights": [400], "license": "OFL 1.1", "url": "https://fonts.google.com/specimen/Instrument+Serif", "bg": "#F2F1EC", "ink": "#171717" },
+    { "slug": "general-sans", "name": "General Sans", "family": "General Sans", "fallback": "sans-serif", "class": "Grotesk", "token": "--font-general", "designer": "Frode Helland", "styles": "12 · 200-700", "weights": [400, 600], "license": "ITF FFL", "url": "https://www.fontshare.com/fonts/general-sans", "bg": "#D9D2C8", "ink": "#171717" },
+    { "slug": "geist", "name": "Geist", "family": "Geist", "fallback": "sans-serif", "class": "UI", "token": "--font-geist", "designer": "Vercel × Basement", "styles": "9 · 100-900", "weights": [400, 700], "license": "OFL 1.1", "url": "https://vercel.com/font", "bg": "#1F1F1F", "ink": "#FFFFFF" },
+    { "slug": "satoshi", "name": "Satoshi", "family": "Satoshi", "fallback": "sans-serif", "class": "Geometric", "token": "--font-satoshi", "designer": "Deni Anggara", "styles": "10 · 300-900", "weights": [400, 700], "license": "ITF FFL", "url": "https://www.fontshare.com/fonts/satoshi", "bg": "#3B4FD2", "ink": "#FFFFFF" },
+    { "slug": "cal-sans", "name": "Cal Sans", "family": "Cal Sans", "fallback": "sans-serif", "class": "Display", "token": "--font-cal", "designer": "Mark Davis", "styles": "1 · SemiBold", "weights": [600], "previewWeight": 400, "license": "OFL 1.1", "url": "https://fonts.google.com/specimen/Cal+Sans", "bg": "#E2664C", "ink": "#FFFFFF" },
+    { "slug": "inter", "name": "Inter", "family": "Inter", "fallback": "sans-serif", "class": "Text", "token": "--font-inter", "designer": "Rasmus Andersson", "styles": "18 · 100-900", "weights": [400, 700], "license": "OFL 1.1", "url": "https://rsms.me/inter/", "bg": "#6F8A6B", "ink": "#FFFFFF" }
+  ]
+}
