@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-02T05:55:34.405Z",
+  "prompts": {
+    "prompt-rep-rer-les-modules-supprimer": {
+      "count": 2,
+      "history": [
+        {
+          "date": "2026-10-22T08:47:43.722Z",
+          "project": "yohann_corp",
+          "tool": "Claude Code"
+        },
+        {
+          "date": "2026-10-21T23:44:05.449Z",
+          "project": "nav_builder_dcs",
+          "tool": "Claude Code"
+        }
+      ]
+    },
+    "prompt-faciliter-la-navigation-des-agents-dans-le-repo": {
+      "count": 0,
+      "history": []
+    },
+    "prompt-restructurer-un-agents-md-trop-charg": {
+      "count": 0,
+      "history": []
+    },
+    "prompt-reformuler-le-but-et-le-probl-me": {
+      "count": 2,
+      "history": [
+        {
+          "date": "2026-10-06T21:31:00.603Z",
+          "project": "nav_builder_dcs",
+          "tool": "Claude Code"
+        },
+        {
+          "date": "2026-10-06T17:13:18.295Z",
+          "project": "nav_builder_dcs",
+          "tool": "Claude Code"
+        }
+      ]
+    },
+    "prompt-tracer-les-requ-tes-et-poser-les-index-manquants": {
+      "count": 1,
+      "history": [
+        {
+          "date": "2026-12-02T05:51:28.395Z",
+          "project": "nav_builder_dcs",
+          "tool": "Claude Code"
+        }
+      ]
+    }
+  }
+}

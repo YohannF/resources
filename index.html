@@ -39,6 +39,14 @@
   .prompt-head h3 { flex: 1; min-width: 0; }
   .prompt-box { max-width: 68ch; margin: 8px 0 4px; }
   .prompt-box pre { margin: 0; max-width: none; }
+  .usage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 0; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .usage strong { color: var(--ink); font-weight: 500; }
+  .usage details { flex-basis: 100%; }
+  .usage summary { cursor: pointer; width: fit-content; }
+  .usage summary:hover { color: var(--ink); }
+  .usage ol { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: max-content max-content 1fr; gap: 2px 16px; max-width: 68ch; }
+  .usage li { display: contents; }
+  .usage-stamp { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--dim); }
   button.copy.chip {
     position: relative;
     display: inline-flex;
@@ -138,7 +146,7 @@
 <div class="layout">
 <nav>
   <p class="mark">Ressources</p>
-  <p class="ver">176 skills · 12 plugins · 4 prompts</p>
+  <p class="ver">176 skills · 12 plugins · 5 prompts</p>
   <p class="group">Collections</p>
   <button class="nav on" type="button" data-filter="all">Tout</button>
   <button class="nav" type="button" data-filter="skill">Skills</button>
@@ -151,6 +159,7 @@
   <button class="nav sub" type="button" data-filter="prompt" data-creator="all">Tous</button>
   <button class="nav sub" type="button" data-filter="prompt" data-creator="matt-pocock"><img class="avatar" src="assets/avatars/matt-pocock.jpg" alt="" width="18" height="18">Matt Pocock</button>
   <button class="nav sub" type="button" data-filter="prompt" data-creator="poteto"><img class="avatar" src="assets/avatars/poteto.jpg" alt="" width="18" height="18">Poteto</button>
+  <button class="nav sub" type="button" data-filter="prompt" data-creator="pontus-abrahamsson">Pontus Abrahamsson</button>
   <p class="group">Suite</p>
   <a href="#plugins">Plugins</a>
   <a href="#prompts">Prompts</a>
@@ -176,7 +185,7 @@
       </button>
       <button type="button" data-filter="prompt">
         <span class="k">Prompts</span>
-        <strong>4</strong>
+        <strong>5</strong>
         <span>Des messages prêts à coller. La chip copie le texte.</span>
       </button>
     </div>
@@ -210,7 +219,7 @@ Apply your work over three subagents, each more radical than the last. Create a 
 - Use progressive disclosure
 - Move instructions to CODING_STANDARDS.md
 
-Apply your work over three subagents, each more radical than the last. Create a single PR.</pre></div></article><article class="item" id="prompt-reformuler-le-but-et-le-probl-me" data-kind="prompt" data-creator="poteto" data-find="reformuler le but et le problème poteto restate in your own words what you think my goals are and what the problem i'm trying to solve is"><div class="prompt-head"><h3>Reformuler le but et le problème</h3><button type="button" class="copy chip" aria-label="Copier le prompt" data-copy="restate in your own words what you think my goals are and what the problem i'm trying to solve is"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="aim">Avant un travail compliqué. Le but est de vérifier que l'agent a compris ce qu'on cherche, pas encore de le résoudre.</p><p class="meta"><img class="avatar" src="assets/avatars/poteto.jpg" alt="" width="18" height="18"><a href="https://x.com/poteto" rel="noopener noreferrer" target="_blank">Poteto · X</a></p><div class="prompt-box"><pre>restate in your own words what you think my goals are and what the problem i'm trying to solve is</pre></div></article></section>
+Apply your work over three subagents, each more radical than the last. Create a single PR.</pre></div></article><article class="item" id="prompt-reformuler-le-but-et-le-probl-me" data-kind="prompt" data-creator="poteto" data-find="reformuler le but et le problème poteto restate in your own words what you think my goals are and what the problem i'm trying to solve is"><div class="prompt-head"><h3>Reformuler le but et le problème</h3><button type="button" class="copy chip" aria-label="Copier le prompt" data-copy="restate in your own words what you think my goals are and what the problem i'm trying to solve is"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="aim">Avant un travail compliqué. Le but est de vérifier que l'agent a compris ce qu'on cherche, pas encore de le résoudre.</p><p class="meta"><img class="avatar" src="assets/avatars/poteto.jpg" alt="" width="18" height="18"><a href="https://x.com/poteto" rel="noopener noreferrer" target="_blank">Poteto · X</a></p><div class="prompt-box"><pre>restate in your own words what you think my goals are and what the problem i'm trying to solve is</pre></div></article><article class="item" id="prompt-tracer-les-requ-tes-et-poser-les-index-manquants" data-kind="prompt" data-creator="pontus-abrahamsson" data-find="tracer les requêtes et poser les index manquants pontus abrahamsson pontusab base de données sql index n+1 go through my api routes and trace every database query they run. find the tables that are missing indexes, any n+1 queries and anything that does a full table scan, then add the right indexes so the slow endpoints get faster"><div class="prompt-head"><h3>Tracer les requêtes et poser les index manquants</h3><button type="button" class="copy chip" aria-label="Copier le prompt" data-copy="Go through my API routes and trace every database query they run. Find the tables that are missing indexes, any N+1 queries and anything that does a full table scan, then add the right indexes so the slow endpoints get faster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="aim">Quand des endpoints rament. Le but est de suivre chaque requête des routes API, de repérer index manquants, N+1 et scans complets, puis de poser les bons index.</p><p class="meta"><a href="https://x.com/pontusab/status/2127465377127178293" rel="noopener noreferrer" target="_blank">Pontus Abrahamsson · X</a></p><div class="prompt-box"><pre>Go through my API routes and trace every database query they run. Find the tables that are missing indexes, any N+1 queries and anything that does a full table scan, then add the right indexes so the slow endpoints get faster</pre></div></article></section>
 <section id="cours" data-kind="course" class="is-hidden"><iframe title="Cours pstack, depuis zéro" data-src="pstack.html"></iframe></section>
 </main>
 </div>
@@ -312,6 +321,42 @@ Apply your work over three subagents, each more radical than the last. Create a 
       }, 1200);
     });
   });
+  var dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  function day(iso) { return dateFmt.format(new Date(iso)); }
+  function el(tag, text) { var n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+  fetch("data/usage.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (usage) {
+    if (!usage) return;
+    var aim = document.querySelector("#prompts > .aim");
+    var stamp = el("p", "Compteur tiré des sessions Claude Code, Codex et Cursor. Mis à jour le " + day(usage.generatedAt) + ".");
+    stamp.className = "usage-stamp";
+    if (aim) aim.after(stamp);
+    document.querySelectorAll("article.item[data-kind=\"prompt\"]").forEach(function (article) {
+      var entry = usage.prompts[article.id];
+      if (!entry) return;
+      var row = el("div");
+      row.className = "usage";
+      if (!entry.count) {
+        row.append(el("span", "Jamais utilisé"));
+      } else {
+        var last = entry.history[0];
+        var count = el("span");
+        count.append(el("strong", String(entry.count)), entry.count > 1 ? " utilisations" : " utilisation");
+        row.append(count, el("span", "Dernière le " + day(last.date)), el("span", last.project));
+        var log = el("details");
+        log.append(el("summary", "Historique"));
+        var list = el("ol");
+        entry.history.forEach(function (h) {
+          var li = el("li");
+          li.append(el("span", day(h.date)), el("span", h.project), el("span", h.tool));
+          list.append(li);
+        });
+        log.append(list);
+        row.append(log);
+      }
+      var box = article.querySelector(".prompt-box");
+      article.insertBefore(row, box ? box.nextSibling : null);
+    });
+  }).catch(function () {});
   function fold(v) { return (v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   var items = Array.prototype.map.call(document.querySelectorAll("article.item"), function (el) {
     var h = el.querySelector("h3");
@@ -326,7 +371,7 @@ Apply your work over three subagents, each more radical than the last. Create a 
   var intents = [
     ["Installer pstack", "plugin rigueur", "#plugin-pstack"],
     ["Conduire une interface", "control-ui team kit", "#plugin-cursor-team-kit"],
-    ["Copier un prompt", "matt poteto sessions retro restate goals agents.md", "#prompts"],
+    ["Copier un prompt", "matt poteto pontus sessions retro restate goals agents.md index sql n+1", "#prompts"],
     ["Une skill d'interface", "better interface", "#sec-0-jakub-krehel"],
     ["Motion et design", "emil animation", "#sec-1-emil-kowalski"]
   ].map(function (r) { return { kind: "Intention", title: r[0], text: r[1], href: r[2] }; });
