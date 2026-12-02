@@ -39,13 +39,17 @@
   .prompt-head h3 { flex: 1; min-width: 0; }
   .prompt-box { max-width: 68ch; margin: 8px 0 4px; }
   .prompt-box pre { margin: 0; max-width: none; }
-  .usage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 0; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .usage { display: inline-flex; align-items: center; gap: 6px; flex: none; align-self: flex-start; margin-top: 25px; height: 20px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; font: 11px/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--dim); font-variant-numeric: tabular-nums; cursor: pointer; }
+  .usage:disabled { cursor: default; color: #9a9a9a; }
   .usage strong { color: var(--ink); font-weight: 500; }
-  .usage details { flex-basis: 100%; }
-  .usage summary { cursor: pointer; width: fit-content; }
-  .usage summary:hover { color: var(--ink); }
-  .usage ol { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: max-content max-content 1fr; gap: 2px 16px; max-width: 68ch; }
-  .usage li { display: contents; }
+  .usage span:last-child { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .usage[aria-expanded="true"] { background: #f4f4f5; color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) {
+    .usage:not(:disabled):hover { background: #f4f4f5; color: var(--ink); }
+  }
+  .usage:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .usage-log { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: max-content max-content 1fr; gap: 2px 16px; max-width: 68ch; font: 11px/1.6 "IBM Plex Mono", ui-monospace, monospace; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .usage-log li { display: contents; }
   .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 68ch; margin: 8px 0 0; font-size: 13px; color: var(--dim); }
   .pick > span { margin-right: 2px; }
   .pick-chip, .pick-skip, .pick input { font: 12px/1 "IBM Plex Mono", ui-monospace, monospace; height: 26px; border-radius: 999px; padding: 0 10px; }
@@ -391,34 +395,49 @@ Apply your work over three subagents, each more radical than the last. Create a 
     copies().forEach(function (c) { if (c.project && (!last[c.project] || last[c.project] < c.date)) last[c.project] = c.date; });
     return Object.keys(last).sort(function (a, b) { return last[a] < last[b] ? 1 : -1; });
   }
+  // Compteur compact juste avant la chip de copie ; un clic déplie l'historique sous le titre.
   function renderUsage(article) {
     var history = historyFor(article.id);
-    var row = article.querySelector(".usage") || el("div");
-    row.className = "usage";
-    row.replaceChildren();
+    var head = article.querySelector(".prompt-head");
+    var toggle = head.querySelector(".usage") || el("button");
+    var log = article.querySelector(".usage-log");
+    toggle.type = "button";
+    toggle.className = "usage";
+    toggle.replaceChildren();
     if (!history.length) {
-      row.append(el("span", "Jamais utilisé"));
+      toggle.disabled = true;
+      toggle.append(el("span", "jamais utilisé"));
+      if (log) log.remove();
     } else {
       var last = history[0];
-      var count = el("span");
-      count.append(el("strong", String(history.length)), history.length > 1 ? " utilisations" : " utilisation");
-      row.append(count, el("span", "Dernière le " + day(last.date)));
-      if (last.project) row.append(el("span", last.project));
-      var log = el("details");
-      log.append(el("summary", "Historique"));
-      var list = el("ol");
-      history.forEach(function (h) {
-        var li = el("li");
-        li.append(el("span", day(h.date)), el("span", h.project || "projet non précisé"), el("span", h.tool));
-        list.append(li);
+      toggle.disabled = false;
+      var count = el("strong", history.length + "×");
+      toggle.append(count, el("span", day(last.date)));
+      if (last.project) toggle.append(el("span", last.project));
+      toggle.setAttribute("aria-label", history.length + (history.length > 1 ? " utilisations" : " utilisation") + ", dernière le " + day(last.date) + (last.project ? " sur " + last.project : "") + ". Afficher l'historique");
+      if (log) fillLog(log, history);
+    }
+    toggle.setAttribute("aria-expanded", String(Boolean(log)));
+    if (!toggle.parentNode) {
+      toggle.addEventListener("click", function () {
+        var open = article.querySelector(".usage-log");
+        if (open) { open.remove(); toggle.setAttribute("aria-expanded", "false"); return; }
+        var list = el("ol");
+        list.className = "usage-log";
+        fillLog(list, historyFor(article.id));
+        head.after(list);
+        toggle.setAttribute("aria-expanded", "true");
       });
-      log.append(list);
-      row.append(log);
+      head.insertBefore(toggle, head.querySelector("button.copy"));
     }
-    if (!row.parentNode) {
-      var box = article.querySelector(".prompt-box");
-      article.insertBefore(row, box ? box.nextSibling : null);
-    }
+  }
+  function fillLog(list, history) {
+    list.replaceChildren();
+    history.forEach(function (h) {
+      var li = el("li");
+      li.append(el("span", day(h.date)), el("span", h.project || "projet non précisé"), el("span", h.tool));
+      list.append(li);
+    });
   }
   function renderAllUsage() {
     document.querySelectorAll("article.item[data-kind=\"prompt\"]").forEach(renderUsage);
