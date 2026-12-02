@@ -46,6 +46,18 @@
   .usage summary:hover { color: var(--ink); }
   .usage ol { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: max-content max-content 1fr; gap: 2px 16px; max-width: 68ch; }
   .usage li { display: contents; }
+  .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 68ch; margin: 8px 0 0; font-size: 13px; color: var(--dim); }
+  .pick > span { margin-right: 2px; }
+  .pick-chip, .pick-skip, .pick input { font: 12px/1 "IBM Plex Mono", ui-monospace, monospace; height: 26px; border-radius: 999px; padding: 0 10px; }
+  .pick-chip { border: 1px solid #e4e4e4; background: #fff; color: var(--ink); cursor: pointer; }
+  .pick-skip { border: 0; background: transparent; color: var(--dim); cursor: pointer; }
+  .pick input { border: 1px solid #e4e4e4; background: #fff; color: var(--ink); width: 16ch; font-size: 16px; }
+  @media (hover: hover) and (pointer: fine) {
+    .pick input { font-size: 12px; }
+    .pick-chip:hover { background: #f7f7f8; }
+    .pick-skip:hover { color: var(--ink); }
+  }
+  .pick-chip:focus-visible, .pick-skip:focus-visible, .pick input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .usage-stamp { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; color: var(--dim); }
   button.copy.chip {
     position: relative;
@@ -307,6 +319,107 @@ Apply your work over three subagents, each more radical than the last. Create a 
     });
   });
   apply("all");
+  var dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  function day(iso) { return dateFmt.format(new Date(iso)); }
+  function el(tag, text) { var n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+  // Usages : sessions lues par scripts/prompt-usage.mjs (data/usage.json) + copies faites ici (localStorage).
+  var sessions = { prompts: {} };
+  var STORE = "prompt-copies:v1";
+  function copies() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (_) { return []; } }
+  function saveCopies(list) { try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (_) {} }
+  // Une copie suivie d'un collage dans une session lue par le script ne compte qu'une fois.
+  function historyFor(id) {
+    var fromSessions = ((sessions.prompts[id] || {}).history || []).map(function (h) { return Object.assign({ used: false }, h); });
+    var local = copies().filter(function (c) { return c.id === id; }).filter(function (c) {
+      var t = Date.parse(c.date);
+      var twin = fromSessions.find(function (h) {
+        var dt = Date.parse(h.date) - t;
+        return !h.used && dt > -6e5 && dt < 6 * 36e5 && (!c.project || c.project === h.project);
+      });
+      if (twin) twin.used = true;
+      return !twin;
+    }).map(function (c) { return { date: c.date, project: c.project, tool: "Copié depuis le site" }; });
+    return fromSessions.concat(local).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  }
+  function knownProjects() {
+    var last = {};
+    Object.keys(sessions.prompts).forEach(function (id) {
+      sessions.prompts[id].history.forEach(function (h) { if (!last[h.project] || last[h.project] < h.date) last[h.project] = h.date; });
+    });
+    copies().forEach(function (c) { if (c.project && (!last[c.project] || last[c.project] < c.date)) last[c.project] = c.date; });
+    return Object.keys(last).sort(function (a, b) { return last[a] < last[b] ? 1 : -1; });
+  }
+  function renderUsage(article) {
+    var history = historyFor(article.id);
+    var row = article.querySelector(".usage") || el("div");
+    row.className = "usage";
+    row.replaceChildren();
+    if (!history.length) {
+      row.append(el("span", "Jamais utilisé"));
+    } else {
+      var last = history[0];
+      var count = el("span");
+      count.append(el("strong", String(history.length)), history.length > 1 ? " utilisations" : " utilisation");
+      row.append(count, el("span", "Dernière le " + day(last.date)));
+      if (last.project) row.append(el("span", last.project));
+      var log = el("details");
+      log.append(el("summary", "Historique"));
+      var list = el("ol");
+      history.forEach(function (h) {
+        var li = el("li");
+        li.append(el("span", day(h.date)), el("span", h.project || "projet non précisé"), el("span", h.tool));
+        list.append(li);
+      });
+      log.append(list);
+      row.append(log);
+    }
+    if (!row.parentNode) {
+      var box = article.querySelector(".prompt-box");
+      article.insertBefore(row, box ? box.nextSibling : null);
+    }
+  }
+  function renderAllUsage() {
+    document.querySelectorAll("article.item[data-kind=\"prompt\"]").forEach(renderUsage);
+  }
+  function askProject(article, copy) {
+    var old = document.querySelector(".pick");
+    if (old) old.remove();
+    var pick = el("form");
+    pick.className = "pick";
+    pick.setAttribute("aria-label", "Projet pour ce prompt");
+    pick.append(el("span", "Pour quel projet ?"));
+    function choose(project) {
+      var list = copies();
+      var mine = list.find(function (c) { return c.date === copy.date && c.id === copy.id; });
+      if (mine && project) mine.project = project;
+      saveCopies(list);
+      pick.remove();
+      renderUsage(article);
+    }
+    knownProjects().slice(0, 6).forEach(function (project) {
+      var b = el("button", project);
+      b.type = "button";
+      b.className = "pick-chip";
+      b.addEventListener("click", function () { choose(project); });
+      pick.append(b);
+    });
+    var input = el("input");
+    input.type = "text";
+    input.placeholder = "Autre projet";
+    input.setAttribute("aria-label", "Autre projet");
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    var skip = el("button", "Passer");
+    skip.type = "button";
+    skip.className = "pick-skip";
+    skip.addEventListener("click", function () { choose(null); });
+    pick.append(input, skip);
+    pick.addEventListener("submit", function (e) { e.preventDefault(); choose(input.value.trim() || null); });
+    pick.addEventListener("keydown", function (e) { if (e.key === "Escape") choose(null); });
+    article.querySelector(".prompt-head").after(pick);
+    var first = pick.querySelector(".pick-chip") || input;
+    first.focus({ preventScroll: true });
+  }
   document.body.addEventListener("click", function (e) {
     var btn = e.target.closest("button.copy");
     if (!btn) return;
@@ -319,43 +432,23 @@ Apply your work over three subagents, each more radical than the last. Create a 
         btn.setAttribute("aria-label", "Copier le prompt");
         btn.innerHTML = copyIcon;
       }, 1200);
+      var article = btn.closest("article.item[data-kind=\"prompt\"]");
+      if (!article) return;
+      var copy = { id: article.id, date: new Date().toISOString(), project: null };
+      saveCopies(copies().concat(copy));
+      renderUsage(article);
+      askProject(article, copy);
     });
   });
-  var dateFmt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
-  function day(iso) { return dateFmt.format(new Date(iso)); }
-  function el(tag, text) { var n = document.createElement(tag); if (text != null) n.textContent = text; return n; }
+  renderAllUsage();
   fetch("data/usage.json", { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (usage) {
     if (!usage) return;
+    sessions = usage;
     var aim = document.querySelector("#prompts > .aim");
-    var stamp = el("p", "Compteur tiré des sessions Claude Code, Codex et Cursor. Mis à jour le " + day(usage.generatedAt) + ".");
+    var stamp = el("p", "Compteur : copies faites ici et sessions Claude Code, Codex et Cursor, lues le " + day(usage.generatedAt) + ".");
     stamp.className = "usage-stamp";
     if (aim) aim.after(stamp);
-    document.querySelectorAll("article.item[data-kind=\"prompt\"]").forEach(function (article) {
-      var entry = usage.prompts[article.id];
-      if (!entry) return;
-      var row = el("div");
-      row.className = "usage";
-      if (!entry.count) {
-        row.append(el("span", "Jamais utilisé"));
-      } else {
-        var last = entry.history[0];
-        var count = el("span");
-        count.append(el("strong", String(entry.count)), entry.count > 1 ? " utilisations" : " utilisation");
-        row.append(count, el("span", "Dernière le " + day(last.date)), el("span", last.project));
-        var log = el("details");
-        log.append(el("summary", "Historique"));
-        var list = el("ol");
-        entry.history.forEach(function (h) {
-          var li = el("li");
-          li.append(el("span", day(h.date)), el("span", h.project), el("span", h.tool));
-          list.append(li);
-        });
-        log.append(list);
-        row.append(log);
-      }
-      var box = article.querySelector(".prompt-box");
-      article.insertBefore(row, box ? box.nextSibling : null);
-    });
+    renderAllUsage();
   }).catch(function () {});
   function fold(v) { return (v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
   var items = Array.prototype.map.call(document.querySelectorAll("article.item"), function (el) {
